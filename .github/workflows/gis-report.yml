@@ -1,0 +1,53 @@
+
+name: GIS Energy Monitoring Report
+
+on:
+  schedule:
+    - cron: "0 17 * * 1-5"
+      timezone: "Europe/Kyiv"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gis-energy-report
+  cancel-in-progress: false
+
+jobs:
+  generate-report:
+    name: Generate and send GIS report
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      GIS_USERNAME: ${{ secrets.GIS_USERNAME }}
+      GIS_PASSWORD: ${{ secrets.GIS_PASSWORD }}
+      GIS_HEADLESS: "true"
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Install Chromium
+        run: |
+          python -m playwright install --with-deps chromium
+
+      - name: Generate and send report
+        run: |
+          python github_report.py
