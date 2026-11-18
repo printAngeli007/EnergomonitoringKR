@@ -3,8 +3,7 @@ name: GIS Energy Monitoring Report
 
 on:
   schedule:
-    - cron: "54 12 * * 1-5"
-      timezone: "Europe/Kyiv"
+    - cron: "0 12 * * 1-5"
   workflow_dispatch:
 
 permissions:
