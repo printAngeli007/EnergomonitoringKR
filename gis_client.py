@@ -322,6 +322,7 @@ def generate_report(start_date=None, end_date=None):
             page.goto(
                 REPORT_URL,
                 wait_until="domcontentloaded",
+                timeout=60000,
             )
 
             page.wait_for_timeout(2500)
